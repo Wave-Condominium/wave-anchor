@@ -1,0 +1,47 @@
+# wave-anchor: saída dos testes unitários
+# data: 2026-12-07T15:30:32Z
+# commit: c33d47b8202b4ad13462cfc2a893dd337a1fa2f4
+# rustc 1.100.1 (20ddd0171 2026-11-25)
+# stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)
+# soroban-sdk 30.0.0
+# wasm sha256: e1bcd180d85eefc1591edf9f7174e9651f8e53c73a63d15509c06e0e80082adc
+# comando: cargo test --workspace -- --test-threads=1
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/anchor-registry/b7ff51a8f3bed9b7/out/anchor_registry-b7ff51a8f3bed9b7)
+
+running 10 tests
+test test::ancora_tem_ttl_estendido_ao_maximo ... ok
+test test::chamador_nao_autorizado_e_rejeitado ... ok
+test test::consulta_devolve_ancora_com_numero_e_raiz_anterior ... ok
+test test::consulta_inexistente_falha_com_erro_explicito ... ok
+test test::lote_fora_de_ordem_e_aceito_sem_validar_corrente ... ok
+test test::lote_ja_ancorado_nao_e_sobrescrito ... ok
+test test::lote_vazio_e_rejeitado ... ok
+test test::mesma_raiz_em_condominios_diferentes_e_aceita ... ok
+test test::raiz_repetida_e_rejeitada ... ok
+test test::registro_pelo_operador_grava_ancora_e_emite_evento ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/build/wave-merkle/0a111d159035bdac/out/wave_merkle-0a111d159035bdac)
+
+running 9 tests
+test tests::caso_de_conferencia_rapida_do_prompt ... ok
+test tests::folha_e_no_interno_tem_dominios_distintos ... ok
+test tests::json_canonico_ordena_chaves_em_todos_os_niveis_sem_espaco ... ok
+test tests::lista_vazia_nao_tem_raiz ... ok
+test tests::no_impar_nao_e_duplicado ... ok
+test tests::numero_como_javascript ... ok
+test tests::reproduz_folhas_dos_vetores ... ok
+test tests::reproduz_raizes_dos_vetores ... ok
+test tests::separador_evita_colisao_entre_campos ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests wave_merkle
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
