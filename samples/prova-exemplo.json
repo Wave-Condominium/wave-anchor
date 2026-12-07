@@ -1,0 +1,42 @@
+{
+  "formato": "wave-anchor/prova/v1",
+  "evento": {
+    "condoId": "cond_exemplo_01",
+    "seq": 3,
+    "tipo": "COMPROVANTE",
+    "salHex": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+    "conteudoCanonico": "{\"anexadoEm\":\"2026-12-04T16:30:45.000Z\",\"comprovanteHash\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"comprovanteNome\":\"nf-elevador-dez.pdf\",\"descricao\":\"Manutenção preventiva do elevador\",\"despesaId\":\"desp_88\",\"valor\":\"3420.00\"}",
+    "hashFolha": "ca01c9046aa9db91fc9e1dca816dc0e918529a8b94842cb2db70cc1aa180f4ad",
+    "indiceNoLote": 2
+  },
+  "prova": {
+    "caminho": [
+      {
+        "hashHex": "13803774bd5ce45a5a9952490bd10257245d63026b87d70480398a405d00129a",
+        "lado": "direita"
+      },
+      {
+        "hashHex": "fe82a9048bf3e4bffaea83023140e6cef33ff5f72ef43598fa2f17a1ba007e4e",
+        "lado": "esquerda"
+      },
+      {
+        "hashHex": "b2e12ec3342bfc7b5438b25a69bdbdd5ec66ae3800203d74f9046035583c35d5",
+        "lado": "direita"
+      }
+    ]
+  },
+  "lote": {
+    "numero": 7,
+    "raizHex": "85d1d355d5202d39ae69461a1d27ea48c3a67b20aa31892cb83387a5fb30c906",
+    "raizAnteriorHex": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+    "quantidadeEventos": 5,
+    "periodoInicio": "2026-12-04T14:02:11.000Z",
+    "periodoFim": "2026-12-05T11:20:00.000Z"
+  },
+  "ancoragem": {
+    "rede": "testnet",
+    "txHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contratoId": null,
+    "ancoradoEm": "2026-12-05T12:05:30.000Z"
+  }
+}
