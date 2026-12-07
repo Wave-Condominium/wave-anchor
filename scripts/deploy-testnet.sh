@@ -14,6 +14,7 @@ set -euo pipefail
 : "${OPERATOR_ADDRESS:?defina OPERATOR_ADDRESS (G... da conta operadora)}"
 
 cd "$(dirname "$0")/.."
+mkdir -p deployments evidence
 NETWORK=testnet
 WASM=target/wasm32v1-none/release/anchor_registry.wasm
 DAY=$(date -u +%Y-%m-%d)
