@@ -1,0 +1,18 @@
+[package]
+name = "anchor-registry"
+version = "0.1.0"
+description = "Registro on-chain das raízes de Merkle dos lotes de eventos do Wave Condominium"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
