@@ -157,6 +157,19 @@ O endereço em `OPERATOR_ADDRESS` entra no construtor e **não pode ser trocado 
 tem de ser a conta operadora da Wave que vai receber os signatários da multisig.
 Errar significa redeploy e contract ID novo.
 
+## Reset da testnet
+
+A testnet é reiniciada periodicamente, e quando isso acontece o contrato e as
+transações somem. Nenhum registro é perdido, porque a prova completa fica no banco do
+produto; o que se perde é a prova pública, que precisa ser refeita.
+
+O procedimento está em [`docs/reset-testnet.md`](docs/reset-testnet.md).
+
+## Evidências
+
+[`evidence/README.md`](evidence/README.md) indexa o que o SOW exige por entregável e
+onde cada item está, incluindo o que ainda falta e por quê.
+
 ## Licença
 
 [Apache-2.0](LICENSE)
