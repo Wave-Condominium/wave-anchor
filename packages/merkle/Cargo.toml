@@ -1,0 +1,15 @@
+[package]
+name = "wave-merkle"
+version = "0.1.0"
+description = "Folha e raiz de Merkle no formato wave-anchor/merkle/v1 (ADR 0006 do produto)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sha2 = "0.10"
+serde_json = "1"
+
+[dev-dependencies]
+hex = "0.4"
