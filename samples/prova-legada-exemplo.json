@@ -1,0 +1,13 @@
+{
+  "formato": "wave-anchor/legado/v1",
+  "descricao": "Âncora do Instaward 1: um hash por transação, sem lote. O verificador aceita este formato porque o que já foi ancorado continua válido e não migra.",
+  "evento": {
+    "condoId": "cond_exemplo_01",
+    "tipo": "COMPROVANTE",
+    "hashDocumento": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
+  },
+  "ancoragem": {
+    "rede": "testnet",
+    "txHash": "9f1c1d8a4e2b7c6d5a3f0e9b8c7d6a5f4e3d2c1b0a9f8e7d6c5b4a3928170615"
+  }
+}

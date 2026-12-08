@@ -17,7 +17,7 @@ os vetores em `packages/merkle/merkle.vectors.json`.
 
 ```
 npm install && npm run build
-node dist/cli.js <prova.json> [documento]
+node dist/cli.js <prova.json> [documento] [--offline] [--horizon <url>]
 ```
 
 Sai com 0 quando confere e 1 quando não confere.
@@ -28,14 +28,37 @@ Para experimentar com o lote de exemplo deste repositório:
 npm run verificar-exemplo
 ```
 
-## O que ele confere hoje
+## O que ele confere
 
-1. Se um documento for passado, que o hash dele aparece no conteúdo registrado.
+1. Se um documento for passado, que ele corresponde ao que foi registrado.
 2. Que o conteúdo canônico e o sal reproduzem a folha registrada.
 3. Que a prova de inclusão leva à raiz do lote.
+4. Que a raiz está no `memo_hash` de uma transação bem-sucedida na rede.
+5. Se houver, que a invocação do contrato entrou no ledger.
 
-Essas três conferências são offline. A conferência da raiz contra a rede Stellar, e o
-suporte ao formato legado de uma âncora por evento, entram na etapa seguinte.
+As três primeiras são offline e bastam para provar que o conteúdo não mudou. A quarta
+é o que liga a prova à rede pública, e é ela que torna a conferência independente da
+Wave.
+
+A quinta é evidência adicional e nunca derruba o veredito: a raiz já está provada
+pelo `memo_hash`, e o contrato repete essa informação de forma consultável.
+
+### Dois formatos
+
+- `wave-anchor/prova/v1`: lote com árvore de Merkle.
+- `wave-anchor/legado/v1`: uma âncora por evento, como no Instaward 1, sem lote nem
+  prova de inclusão. O hash do documento está direto no memo.
+
+O legado é aceito porque o que já foi ancorado continua válido e não migra. Um
+verificador que só entendesse o formato novo deixaria sem conferência tudo o que o
+produto registrou antes.
+
+### Opções
+
+- `--offline`: pula a conferência na rede. Útil para auditar a prova sem acesso à
+  internet, deixando claro na saída o que não foi checado.
+- `--horizon <url>`: aponta para outro Horizon. Por padrão, o da rede declarada na
+  prova.
 
 ## O que a prova precisa trazer
 
