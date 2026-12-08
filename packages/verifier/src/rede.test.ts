@@ -12,10 +12,12 @@ import {
 import { ehLegada, verificarProvaLegada, type ProvaLegada } from "./verificar.js";
 
 const RAIZ = "ab".repeat(32);
+const OPERADORA = "GOPERADORADAWAVE";
 
 function tx(over: Partial<TransacaoStellar> = {}): TransacaoStellar {
   return {
     hash: "tx_1",
+    source_account: OPERADORA,
     successful: true,
     memo_type: "hash",
     memo: Buffer.from(RAIZ, "hex").toString("base64"),
@@ -109,6 +111,42 @@ test("a invocação do contrato só precisa ter entrado no ledger", async () => 
     horizonteFalso({ status: 200, corpo: tx({ successful: false }) }),
   );
   assert.equal(falhou.ok, false);
+});
+
+test("âncora de outra conta é recusada quando a prova declara a operadora", async () => {
+  // É o ataque que a conferência existe para impedir: qualquer pessoa envia
+  // da própria conta uma transação com o memo certo e monta uma prova.
+  const r = await conferirRaizNaRede(
+    "tx_1",
+    RAIZ,
+    HORIZON_TESTNET,
+    horizonteFalso({ status: 200, corpo: tx({ source_account: "GQUALQUERUM" }) }),
+    OPERADORA,
+  );
+  assert.equal(r.ok, false);
+  assert.match((r as { motivo: string }).motivo, /assinada por GQUALQUERUM/);
+});
+
+test("âncora da conta declarada é aceita", async () => {
+  const r = await conferirRaizNaRede(
+    "tx_1",
+    RAIZ,
+    HORIZON_TESTNET,
+    horizonteFalso({ status: 200, corpo: tx() }),
+    OPERADORA,
+  );
+  assert.equal(r.ok, true);
+});
+
+test("prova sem conta declarada ainda confere a raiz, sem fixar quem assinou", async () => {
+  const r = await conferirRaizNaRede(
+    "tx_1",
+    RAIZ,
+    HORIZON_TESTNET,
+    horizonteFalso({ status: 200, corpo: tx({ source_account: "GQUALQUERUM" }) }),
+    null,
+  );
+  assert.equal(r.ok, true);
 });
 
 test("Horizon público e de teste são endereços distintos", () => {
