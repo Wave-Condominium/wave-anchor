@@ -5,3 +5,7 @@
 !.env.example
 .stellar/
 PROMPT.md
+
+# verificador (TypeScript)
+node_modules/
+dist/

@@ -1,0 +1,19 @@
+{
+  "name": "@wave-anchor/verifier",
+  "version": "0.1.0",
+  "description": "Verificador público dos registros da Wave na Stellar: confere um ato de governança sem depender da Wave.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "wave-verify": "dist/cli.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist/*.test.js",
+    "verificar-exemplo": "node dist/cli.js ../../samples/prova-exemplo.json"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^20.14.0"
+  },
+  "engines": { "node": ">=20.12" }
+}

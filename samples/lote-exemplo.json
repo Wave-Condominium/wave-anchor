@@ -1,0 +1,133 @@
+{
+  "formato": "wave-anchor/lote/v1",
+  "descricao": "Lote de exemplo com dados fictícios. Mostra o que a Wave guarda por lote e por evento: conteúdo canônico, sal, folha, prova de inclusão, raiz e a referência da âncora.",
+  "condoId": "cond_exemplo_01",
+  "lote": {
+    "numero": 7,
+    "raizHex": "85d1d355d5202d39ae69461a1d27ea48c3a67b20aa31892cb83387a5fb30c906",
+    "raizAnteriorHex": "9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d",
+    "quantidadeEventos": 5,
+    "periodoInicio": "2026-12-04T14:02:11.000Z",
+    "periodoFim": "2026-12-05T11:20:00.000Z"
+  },
+  "ancoragem": {
+    "rede": "testnet",
+    "txHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contratoId": null,
+    "ancoradoEm": "2026-12-05T12:05:30.000Z"
+  },
+  "eventos": [
+    {
+      "seq": 1,
+      "tipo": "ATA",
+      "salHex": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "conteudoCanonico": "{\"aprovadaEm\":\"2026-12-04T14:02:11.000Z\",\"aprovadaPor\":\"Síndico\",\"ataHash\":\"5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b\",\"reuniaoId\":\"reu_41\",\"titulo\":\"Assembleia Geral Ordinária 2026\"}",
+      "hashFolha": "c0178db7399a9159ec5474bef5a3654d5e20196c56cd2ee8c850c7b502fff593",
+      "indiceNoLote": 0,
+      "prova": {
+        "caminho": [
+          {
+            "hashHex": "fb725d56d899598bf8cadde35ff1bd1776efcc5ceddd136d7866c92e531da805",
+            "lado": "direita"
+          },
+          {
+            "hashHex": "e96321dec037ed5a4c656c3e890d12b978adf10e00a933634ae1a2a794262597",
+            "lado": "direita"
+          },
+          {
+            "hashHex": "b2e12ec3342bfc7b5438b25a69bdbdd5ec66ae3800203d74f9046035583c35d5",
+            "lado": "direita"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "tipo": "VOTACAO",
+      "salHex": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "conteudoCanonico": "{\"aprovo\":31,\"encerradaEm\":\"2026-12-04T15:10:00.000Z\",\"propostaId\":\"prop_12\",\"resultado\":\"APROVADA_COMUNIDADE\",\"totalMoradores\":48,\"totalVotos\":39,\"votosHash\":\"7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e\"}",
+      "hashFolha": "fb725d56d899598bf8cadde35ff1bd1776efcc5ceddd136d7866c92e531da805",
+      "indiceNoLote": 1,
+      "prova": {
+        "caminho": [
+          {
+            "hashHex": "c0178db7399a9159ec5474bef5a3654d5e20196c56cd2ee8c850c7b502fff593",
+            "lado": "esquerda"
+          },
+          {
+            "hashHex": "e96321dec037ed5a4c656c3e890d12b978adf10e00a933634ae1a2a794262597",
+            "lado": "direita"
+          },
+          {
+            "hashHex": "b2e12ec3342bfc7b5438b25a69bdbdd5ec66ae3800203d74f9046035583c35d5",
+            "lado": "direita"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 3,
+      "tipo": "COMPROVANTE",
+      "salHex": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+      "conteudoCanonico": "{\"anexadoEm\":\"2026-12-04T16:30:45.000Z\",\"comprovanteHash\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\",\"comprovanteNome\":\"nf-elevador-dez.pdf\",\"descricao\":\"Manutenção preventiva do elevador\",\"despesaId\":\"desp_88\",\"valor\":\"3420.00\"}",
+      "hashFolha": "ca01c9046aa9db91fc9e1dca816dc0e918529a8b94842cb2db70cc1aa180f4ad",
+      "indiceNoLote": 2,
+      "prova": {
+        "caminho": [
+          {
+            "hashHex": "13803774bd5ce45a5a9952490bd10257245d63026b87d70480398a405d00129a",
+            "lado": "direita"
+          },
+          {
+            "hashHex": "fe82a9048bf3e4bffaea83023140e6cef33ff5f72ef43598fa2f17a1ba007e4e",
+            "lado": "esquerda"
+          },
+          {
+            "hashHex": "b2e12ec3342bfc7b5438b25a69bdbdd5ec66ae3800203d74f9046035583c35d5",
+            "lado": "direita"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "tipo": "ORDEM_SERVICO",
+      "salHex": "4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d",
+      "conteudoCanonico": "{\"aprovadaEm\":\"2026-12-05T09:05:00.000Z\",\"aprovadaPor\":\"Síndico\",\"descricao\":\"Bomba 2 do barrilete com falha intermitente\",\"solicitacaoId\":\"os_15\",\"titulo\":\"Troca da bomba de recalque\"}",
+      "hashFolha": "13803774bd5ce45a5a9952490bd10257245d63026b87d70480398a405d00129a",
+      "indiceNoLote": 3,
+      "prova": {
+        "caminho": [
+          {
+            "hashHex": "ca01c9046aa9db91fc9e1dca816dc0e918529a8b94842cb2db70cc1aa180f4ad",
+            "lado": "esquerda"
+          },
+          {
+            "hashHex": "fe82a9048bf3e4bffaea83023140e6cef33ff5f72ef43598fa2f17a1ba007e4e",
+            "lado": "esquerda"
+          },
+          {
+            "hashHex": "b2e12ec3342bfc7b5438b25a69bdbdd5ec66ae3800203d74f9046035583c35d5",
+            "lado": "direita"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "tipo": "PROPOSTA",
+      "salHex": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+      "conteudoCanonico": "{\"autorNome\":\"Morador 304\",\"categoria\":\"SUSTENTABILIDADE\",\"criadaEm\":\"2026-12-05T11:20:00.000Z\",\"descricao\":\"Estudo de viabilidade e orçamento para a cobertura\",\"prazoVotacao\":\"2026-12-12T11:20:00.000Z\",\"titulo\":\"Instalação de painéis solares\"}",
+      "hashFolha": "b2e12ec3342bfc7b5438b25a69bdbdd5ec66ae3800203d74f9046035583c35d5",
+      "indiceNoLote": 4,
+      "prova": {
+        "caminho": [
+          {
+            "hashHex": "c3e68655e3b738da96b9f0da69e7ea171fa2c95d577da380a65983c9fa3b9a46",
+            "lado": "esquerda"
+          }
+        ]
+      }
+    }
+  ]
+}
