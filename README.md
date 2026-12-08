@@ -108,6 +108,12 @@ Quatro detalhes que não são decoração:
   da comparação de string em JavaScript; só difere da ordem por bytes em chaves fora
   do BMP.
 
+**Quem assinou a âncora faz parte da prova.** A prova exportada declara a conta
+operadora esperada, e o verificador recusa uma âncora assinada por outra conta. Sem
+isso, qualquer pessoa enviaria da própria conta uma transação com o memo certo e
+montaria uma prova que passaria: um ato de governança forjado com aparência de
+registro da Wave.
+
 **Número fracionário não entra no conteúdo canônico.** Valem string, booleano, nulo,
 inteiro, array e objeto. Igualar a formatação de número do JavaScript em outra
 linguagem é frágil, por causa de expoente, zero negativo e arredondamento; valor

@@ -39,7 +39,7 @@
       "folhaHex": "6f85edee4b05961d88ccaf93452fc7d7f56ff683b0b0ca1e7bdd39107d9b8c9a"
     },
     {
-      "nome": "comprovante com acento e valor decimal",
+      "nome": "comprovante com acento e valor monetario como string",
       "evento": {
         "condoId": "cond_002",
         "seq": 1,
@@ -47,10 +47,10 @@
         "salHex": "2222222222222222222222222222222222222222222222222222222222222222",
         "conteudo": {
           "descricao": "Manutenção do elevador, 2ª parcela",
-          "valor": 1234.56
+          "valor": "1234.56"
         }
       },
-      "folhaHex": "7cf934e3b0fc26ca36d3523e86eaedd9a865a02994b7f73b701dd7e6e44edb35"
+      "folhaHex": "4cb2fa2ac878a09aec2a6eeb099476b7d76acbf5e143552a736158655717e8c8"
     },
     {
       "nome": "ordem de servico com array",
@@ -108,30 +108,41 @@
       "folhas": [
         "bc956c231c951b913feb9c4022751460b3bd81648923f9d0b2d79d4bdf54dc9b",
         "6f85edee4b05961d88ccaf93452fc7d7f56ff683b0b0ca1e7bdd39107d9b8c9a",
-        "7cf934e3b0fc26ca36d3523e86eaedd9a865a02994b7f73b701dd7e6e44edb35"
+        "4cb2fa2ac878a09aec2a6eeb099476b7d76acbf5e143552a736158655717e8c8"
       ],
-      "raizHex": "1d4946a40810cbd60724253bfa8f42c7b9843b74fd7e47cc2ea4b5ed9e1ae293"
+      "raizHex": "da7c47f2e3d2a936fd6f7945133057e3e62b49933ffdb978f3fb5555ad654718"
     },
     {
       "nome": "quatro folhas",
       "folhas": [
         "bc956c231c951b913feb9c4022751460b3bd81648923f9d0b2d79d4bdf54dc9b",
         "6f85edee4b05961d88ccaf93452fc7d7f56ff683b0b0ca1e7bdd39107d9b8c9a",
-        "7cf934e3b0fc26ca36d3523e86eaedd9a865a02994b7f73b701dd7e6e44edb35",
+        "4cb2fa2ac878a09aec2a6eeb099476b7d76acbf5e143552a736158655717e8c8",
         "0dc54cfde9c45aacdf830757bc98d18762a9d7d81fffcd5a161d59459ac48d62"
       ],
-      "raizHex": "765d57d6b0d89a1a889f07912856a7c7577a15dffb11233e159661b17f9e54dd"
+      "raizHex": "f47ec173e0c140ac65d4c1d54c65ff104bc85e5ba464895ac2325eae0c8fdfcd"
     },
     {
       "nome": "cinco folhas",
       "folhas": [
         "bc956c231c951b913feb9c4022751460b3bd81648923f9d0b2d79d4bdf54dc9b",
         "6f85edee4b05961d88ccaf93452fc7d7f56ff683b0b0ca1e7bdd39107d9b8c9a",
-        "7cf934e3b0fc26ca36d3523e86eaedd9a865a02994b7f73b701dd7e6e44edb35",
+        "4cb2fa2ac878a09aec2a6eeb099476b7d76acbf5e143552a736158655717e8c8",
         "0dc54cfde9c45aacdf830757bc98d18762a9d7d81fffcd5a161d59459ac48d62",
         "e90057432cfa7c3fadb9ab983bf28f23f44dbd08609445f706cc770e8ed13e54"
       ],
-      "raizHex": "2a90df809736591e11dfa1ca5e3ad93e150f7c128caaf515210bbe18b62bc256"
+      "raizHex": "3232d97e5499e5b5fc89a8674600025e0ce7483ccf1d038fb4853cde43eb9769"
     }
-  ]
+  ],
+  "regras": {
+    "numeroFracionarioRecusado": {
+      "descricao": "Conteudo canonico nao aceita numero fracionario: valor monetario vai como string. Uma implementacao que aceitasse 1234.56 teria de reproduzir a formatacao de numero do JavaScript, que e fragil entre linguagens.",
+      "exemploRecusado": {
+        "valor": 1234.56
+      },
+      "exemploCorreto": {
+        "valor": "1234.56"
+      }
+    }
+  }
 }

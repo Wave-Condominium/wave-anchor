@@ -17,6 +17,7 @@ export const HORIZON_PUBLIC = "https://horizon.stellar.org";
 
 export interface TransacaoStellar {
   hash: string;
+  source_account: string;
   successful: boolean;
   memo_type: string;
   memo?: string;
@@ -72,6 +73,7 @@ export async function conferirRaizNaRede(
   raizHex: string,
   horizonUrl: string,
   buscar: Buscador = fetch,
+  contaEsperada?: string | null,
 ): Promise<ConferenciaNaRede> {
   const consulta = await buscarTransacao(txHash, horizonUrl, buscar);
   if (!consulta.ok) return { ok: false, motivo: consulta.motivo };
@@ -89,6 +91,15 @@ export async function conferirRaizNaRede(
     return {
       ok: false,
       motivo: `a raiz registrada na rede (${memo.slice(0, 16)}…) é diferente da raiz do lote (${raizHex.slice(0, 16)}…).`,
+    };
+  }
+
+  // Quem assinou importa tanto quanto o que foi assinado: sem isto, a âncora
+  // podia vir de qualquer conta e a prova ainda passaria.
+  if (contaEsperada && tx.source_account !== contaEsperada) {
+    return {
+      ok: false,
+      motivo: `a âncora foi assinada por ${tx.source_account}, e não pela conta declarada na prova (${contaEsperada}).`,
     };
   }
 

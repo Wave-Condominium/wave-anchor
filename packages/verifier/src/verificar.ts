@@ -38,6 +38,12 @@ export interface ProvaExportada {
   };
   ancoragem: {
     rede: string;
+    /**
+     * Conta que deve ter assinado a âncora. Sem fixar nisto, qualquer pessoa
+     * envia da própria conta uma transação com o memo que quiser e monta uma
+     * prova que passaria: um ato forjado com cara de registro da Wave.
+     */
+    contaOperadora?: string | null;
     txHash: string | null;
     /** Transação da invocação do contrato. São duas, porque o protocolo não
      *  aceita memo junto de `InvokeHostFunction`. */
@@ -51,7 +57,7 @@ export interface ProvaExportada {
 export interface ProvaLegada {
   formato: string;
   evento: { condoId: string; tipo: string; hashDocumento: string };
-  ancoragem: { rede: string; txHash: string };
+  ancoragem: { rede: string; contaOperadora?: string | null; txHash: string };
 }
 
 export type QualquerProva = ProvaExportada | ProvaLegada;

@@ -8,6 +8,7 @@
   },
   "ancoragem": {
     "rede": "testnet",
+    "contaOperadora": "GEXEMPLODACONTAOPERADORADAWAVE",
     "txHash": "9f1c1d8a4e2b7c6d5a3f0e9b8c7d6a5f4e3d2c1b0a9f8e7d6c5b4a3928170615"
   }
 }

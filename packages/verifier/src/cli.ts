@@ -111,13 +111,20 @@ async function principal(argv: string[]): Promise<void> {
 
   const horizon = horizonDaProva(prova, opcoes.horizon);
   const esperado = legada ? (prova as ProvaLegada).evento.hashDocumento : (prova as ProvaExportada).lote.raizHex;
-  const naRede = await conferirRaizNaRede(txHash, esperado, horizon);
+  const conta = prova.ancoragem.contaOperadora ?? null;
+  if (!conta) {
+    console.log(
+      "  aviso: a prova não declara a conta operadora; a âncora será conferida sem fixar quem assinou",
+    );
+  }
+  const naRede = await conferirRaizNaRede(txHash, esperado, horizon, fetch, conta);
 
   if (!naRede.ok) {
     console.error(`\nNÃO CONFERE: ${naRede.motivo}`);
     process.exit(1);
   }
   console.log(`  ok: a âncora está na rede, no ledger ${naRede.ledger} (${naRede.em})`);
+  if (conta) console.log(`  ok: assinada pela conta operadora declarada (${conta})`);
 
   const contratoTx = "contratoTxHash" in prova.ancoragem ? prova.ancoragem.contratoTxHash : null;
   if (contratoTx) {
