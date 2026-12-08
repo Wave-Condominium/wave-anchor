@@ -54,6 +54,13 @@ folha       = SHA-256(0x00 || condo_id || 0x1f || seq || 0x1f || tipo || 0x1f ||
 nó interno  = SHA-256(0x01 || filho_esquerdo || filho_direito)
 ```
 
+Como cada campo entra:
+
+- `condo_id`, `tipo` e `conteudo_canonico` em UTF-8.
+- `seq` como **texto decimal** em UTF-8, não como inteiro binário.
+- `sal` como os **32 bytes crus**, não em hexadecimal.
+- No nó interno, os filhos entram em **bytes crus**, não em hexadecimal.
+
 Quatro detalhes que não são decoração:
 
 - **Prefixos distintos** para folha (`0x00`) e nó interno (`0x01`). Com o mesmo
@@ -64,10 +71,17 @@ Quatro detalhes que não são decoração:
 - **Nó ímpar sobe de nível sem ser duplicado.** Duplicar o último nó é o
   CVE-2012-2459 do Bitcoin, que permite duas árvores diferentes com a mesma raiz.
 - **Conteúdo canônico** é JSON com chaves ordenadas em todos os níveis, sem espaço
-  supérfluo, em UTF-8. O `seq` entra como texto decimal.
+  supérfluo, em UTF-8. A ordenação é por unidade de código UTF-16, que é o critério
+  da comparação de string em JavaScript; só difere da ordem por bytes em chaves fora
+  do BMP.
+- **Número fracionário não entra no conteúdo canônico.** Valem string, booleano,
+  nulo, inteiro, array e objeto. Igualar a formatação de número do JavaScript em
+  outra linguagem é frágil, por causa de expoente, zero negativo e arredondamento;
+  valor monetário vai como string (`"valor": "3420.00"`).
 
-Os valores de referência estão em `packages/merkle/merkle.vectors.json`. Qualquer
-implementação, em qualquer linguagem, tem que reproduzi-los. É assim que a versão em
+Os valores de referência estão em `packages/merkle/merkle.vectors.json`. Eles são a
+fonte de verdade: se esta descrição e os vetores divergirem, os vetores estão certos.
+Qualquer implementação, em qualquer linguagem, tem que reproduzi-los. É assim que a versão em
 Rust do contrato e a versão em TypeScript do produto concordam, sem compartilhar
 código.
 
