@@ -1,41 +1,94 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { verificarProvaExportada, type ProvaExportada } from "./verificar.js";
+import {
+  ehLegada,
+  verificarProvaExportada,
+  verificarProvaLegada,
+  type ProvaExportada,
+  type ProvaLegada,
+  type QualquerProva,
+} from "./verificar.js";
+import {
+  HORIZON_PUBLIC,
+  HORIZON_TESTNET,
+  conferirRaizNaRede,
+  conferirTransacaoDoContrato,
+} from "./rede.js";
 
 /**
  * Uso:
- *   wave-verify <prova.json> [documento]
+ *   wave-verify <prova.json> [documento] [--offline] [--horizon <url>]
  *
  * Sai com 0 quando confere e 1 quando não confere, para dar para usar em
- * script. A saída explica o que foi conferido, e não só o veredito: quem
- * precisa auditar tem que saber o que a ferramenta checou.
+ * script. A saída diz o que foi conferido, e não só o veredito: quem audita
+ * precisa saber o que a ferramenta checou e o que ela não checou.
  */
 
+interface Opcoes {
+  caminhoProva: string;
+  caminhoDocumento?: string;
+  offline: boolean;
+  horizon?: string;
+}
+
 function uso(): never {
-  console.error("uso: wave-verify <prova.json> [documento]");
+  console.error("uso: wave-verify <prova.json> [documento] [--offline] [--horizon <url>]");
   process.exit(2);
 }
 
-function principal(argv: string[]): void {
-  const [caminhoProva, caminhoDocumento] = argv;
-  if (!caminhoProva) uso();
+export function lerOpcoes(argv: string[]): Opcoes {
+  const posicionais: string[] = [];
+  let offline = false;
+  let horizon: string | undefined;
 
-  let prova: ProvaExportada;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--offline") offline = true;
+    else if (arg === "--horizon") {
+      horizon = argv[i + 1];
+      i += 1;
+    } else posicionais.push(arg);
+  }
+
+  if (posicionais.length === 0) uso();
+  return { caminhoProva: posicionais[0], caminhoDocumento: posicionais[1], offline, horizon };
+}
+
+/** Horizon da rede declarada na prova, salvo quando o usuário manda outro. */
+export function horizonDaProva(prova: QualquerProva, escolhido?: string): string {
+  if (escolhido) return escolhido;
+  return prova.ancoragem.rede === "public" ? HORIZON_PUBLIC : HORIZON_TESTNET;
+}
+
+async function principal(argv: string[]): Promise<void> {
+  const opcoes = lerOpcoes(argv);
+
+  let prova: QualquerProva;
   try {
-    prova = JSON.parse(readFileSync(caminhoProva, "utf8")) as ProvaExportada;
+    prova = JSON.parse(readFileSync(opcoes.caminhoProva, "utf8")) as QualquerProva;
   } catch (erro) {
     console.error(`não foi possível ler a prova: ${(erro as Error).message}`);
     process.exit(2);
   }
 
-  const documento = caminhoDocumento ? readFileSync(caminhoDocumento) : undefined;
-  const veredito = verificarProvaExportada(prova, documento);
+  const documento = opcoes.caminhoDocumento ? readFileSync(opcoes.caminhoDocumento) : undefined;
+  const legada = ehLegada(prova);
 
-  console.log(`condomínio ${prova.evento.condoId}, evento ${prova.evento.seq} (${prova.evento.tipo})`);
-  console.log(`lote ${prova.lote.numero}, raiz ${prova.lote.raizHex}`);
-  if (prova.lote.raizAnteriorHex) {
-    console.log(`raiz anterior ${prova.lote.raizAnteriorHex}`);
+  console.log(
+    legada
+      ? `âncora legada: condomínio ${prova.evento.condoId}, ${prova.evento.tipo}`
+      : `condomínio ${(prova as ProvaExportada).evento.condoId}, evento ${(prova as ProvaExportada).evento.seq} (${prova.evento.tipo})`,
+  );
+  if (!legada) {
+    const lote = (prova as ProvaExportada).lote;
+    console.log(`lote ${lote.numero}, raiz ${lote.raizHex}`);
+    if (lote.raizAnteriorHex) console.log(`raiz anterior ${lote.raizAnteriorHex}`);
   }
+
+  const veredito = legada
+    ? verificarProvaLegada(prova as ProvaLegada, documento)
+    : verificarProvaExportada(prova as ProvaExportada, documento);
+
   for (const item of veredito.conferido) console.log(`  ok: ${item}`);
 
   if (!veredito.ok) {
@@ -43,14 +96,42 @@ function principal(argv: string[]): void {
     process.exit(1);
   }
 
-  if (prova.ancoragem.txHash) {
-    console.log(`\ntransação da âncora: ${prova.ancoragem.txHash} (${prova.ancoragem.rede})`);
-    console.log("a conferência da raiz na rede entra na próxima etapa do verificador");
-  } else {
+  const txHash = prova.ancoragem.txHash;
+  if (!txHash) {
     console.log("\naguardando registro: o lote deste evento ainda não foi ancorado");
+    console.log("\nCONFERE PARCIALMENTE: o conteúdo é o que foi registrado, mas ainda não há âncora na rede.");
+    return;
   }
 
-  console.log("\nCONFERE: o conteúdo é o que foi registrado neste lote.");
+  if (opcoes.offline) {
+    console.log(`\ntransação da âncora: ${txHash} (${prova.ancoragem.rede}), não conferida (--offline)`);
+    console.log("\nCONFERE OFFLINE: o conteúdo bate com a prova. A âncora na rede não foi checada.");
+    return;
+  }
+
+  const horizon = horizonDaProva(prova, opcoes.horizon);
+  const esperado = legada ? (prova as ProvaLegada).evento.hashDocumento : (prova as ProvaExportada).lote.raizHex;
+  const naRede = await conferirRaizNaRede(txHash, esperado, horizon);
+
+  if (!naRede.ok) {
+    console.error(`\nNÃO CONFERE: ${naRede.motivo}`);
+    process.exit(1);
+  }
+  console.log(`  ok: a âncora está na rede, no ledger ${naRede.ledger} (${naRede.em})`);
+
+  const contratoTx = "contratoTxHash" in prova.ancoragem ? prova.ancoragem.contratoTxHash : null;
+  if (contratoTx) {
+    const contrato = await conferirTransacaoDoContrato(contratoTx, horizon);
+    if (contrato.ok) {
+      console.log(`  ok: a invocação do contrato entrou no ledger ${contrato.ledger}`);
+    } else {
+      // Não derruba o veredito: a raiz já está provada pelo memo_hash, e o
+      // contrato é evidência adicional.
+      console.log(`  aviso: não foi possível conferir a invocação do contrato (${contrato.motivo})`);
+    }
+  }
+
+  console.log("\nCONFERE: o conteúdo é o que foi registrado e a âncora está na rede.");
 }
 
 principal(process.argv.slice(2));
