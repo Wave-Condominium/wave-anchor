@@ -1,0 +1,20 @@
+# deploy anchor-registry na testnet
+# data: 2026-12-09T21:53:02Z
+# commit: 47b942ce0d8bc5296ecf21000a475ee33516f53e
+# wasm sha256: e1bcd180d85eefc1591edf9f7174e9651f8e53c73a63d15509c06e0e80082adc
+# operador: GDM7W5QXBZM357577XWG6GCTHYNM5EZONEJ35RHCURF6LCWLOFBVI7SW
+ℹ️  Uploading contract WASM…
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 385b6476534f42fcb4c0ca73bb2334bc1eb202c68f4c38ef749b29d12f739359
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/385b6476534f42fcb4c0ca73bb2334bc1eb202c68f4c38ef749b29d12f739359
+ℹ️  Deploying contract using wasm hash e1bcd180d85eefc1591edf9f7174e9651f8e53c73a63d15509c06e0e80082adc
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 102c66195b1d659799ca5582e799e30b1631a4e0b736069a7074f36cd6a597ed
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/102c66195b1d659799ca5582e799e30b1631a4e0b736069a7074f36cd6a597ed
+🔗 https://lab.stellar.org/r/testnet/contract/CATVKN6DWET3Y6SISY6HJLO3FJ2C74A7SZXPNREIEGGEGV7IGDWTSFQY
+✅ Deployed!
+CATVKN6DWET3Y6SISY6HJLO3FJ2C74A7SZXPNREIEGGEGV7IGDWTSFQY
