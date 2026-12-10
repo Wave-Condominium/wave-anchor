@@ -53,7 +53,27 @@ if [[ $STATUS -ne 0 ]]; then
 fi
 
 CONTRACT_ID=$(echo "$OUT" | grep -Eo 'C[A-Z2-7]{55}' | tail -1)
-TX_HASH=$(grep -Eio 'transaction(/| hash[^0-9a-f]*)[0-9a-f]{64}' "$LOG" | grep -Eo '[0-9a-f]{64}' | tail -1 || true)
+
+# A CLI assina DUAS transações: primeiro o upload do WASM, depois o deploy.
+# Cada uma aparece como "Signing transaction: <hash>", nessa ordem.
+#
+# A versão anterior procurava "transaction/" ou "transaction hash", formatos
+# que a CLI 30 não usa, então saía vazio e o JSON de evidência tinha de ser
+# preenchido à mão. Como fallback ficam os links do explorer, que trazem o
+# mesmo hash depois de "/tx/".
+HASHES=$(grep -Eio 'signing transaction:[[:space:]]*[0-9a-f]{64}' "$LOG" | grep -Eio '[0-9a-f]{64}' || true)
+[[ -n "$HASHES" ]] && HASHES=$(echo "$HASHES") || \
+  HASHES=$(grep -Eio '/tx/[0-9a-f]{64}' "$LOG" | grep -Eio '[0-9a-f]{64}' || true)
+
+UPLOAD_TX=""
+TX_HASH=""
+if [[ -n "$HASHES" ]]; then
+  TX_HASH=$(echo "$HASHES" | tail -1)
+  # Só há upload quando o WASM ainda não estava na rede; com duas linhas, a
+  # primeira é o upload. Com uma só, o WASM já existia e houve apenas deploy.
+  [[ $(echo "$HASHES" | wc -l) -ge 2 ]] && UPLOAD_TX=$(echo "$HASHES" | head -1)
+fi
+
 [[ -n "$CONTRACT_ID" ]] || { echo "não encontrei o contract ID na saída; veja $LOG" >&2; exit 1; }
 [[ -n "$TX_HASH" ]] || echo "AVISO: hash da transação não encontrado na saída; pegue no log ou no explorer e preencha deployments/${NETWORK}.json" >&2
 
@@ -62,6 +82,7 @@ cat > "deployments/${NETWORK}.json" <<JSON
   "network": "${NETWORK}",
   "contractId": "${CONTRACT_ID}",
   "deployTxHash": "${TX_HASH}",
+  "uploadTxHash": "${UPLOAD_TX}",
   "wasmSha256": "${WASM_SHA}",
   "operator": "${OPERATOR_ADDRESS}",
   "commit": "$(git rev-parse HEAD)",
@@ -71,4 +92,5 @@ JSON
 
 echo "contract ID: ${CONTRACT_ID}"
 echo "tx de deploy: ${TX_HASH:-<não capturado>}"
+echo "tx de upload do WASM: ${UPLOAD_TX:-<não houve: o WASM já estava na rede>}"
 echo "https://stellar.expert/explorer/testnet/contract/${CONTRACT_ID}"
