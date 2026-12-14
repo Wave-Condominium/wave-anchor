@@ -9,8 +9,11 @@ existe está marcado, com o motivo.
 |---|---|
 | Repositório com `contracts/anchor-registry` | [este repositório](https://github.com/Wave-Condominium/wave-anchor) |
 | Resultados dos testes | [`2026-12-07-testes-unitarios.txt`](2026-12-07-testes-unitarios.txt), 10 testes do contrato e 9 do `wave-merkle` |
-| Contract ID na testnet | pendente do deploy; vai para `deployments/testnet.json` |
-| Hashes das transações de invocação | pendente do deploy |
+| Contract ID na testnet | [`CATVKN6D…SFQY`](https://stellar.expert/explorer/testnet/contract/CATVKN6DWET3Y6SISY6HJLO3FJ2C74A7SZXPNREIEGGEGV7IGDWTSFQY), também em [`deployments/testnet.json`](../deployments/testnet.json) |
+| Transação de deploy | [`102c6619…97ed`](https://stellar.expert/explorer/testnet/tx/102c66195b1d659799ca5582e799e30b1631a4e0b736069a7074f36cd6a597ed), ledger 6165908 |
+| Transação de upload do WASM | [`385b6476…9359`](https://stellar.expert/explorer/testnet/tx/385b6476534f42fcb4c0ca73bb2334bc1eb202c68f4c38ef749b29d12f739359), ledger 6165907 |
+| Log do deploy | [`2026-12-09-deploy-testnet.log`](2026-12-09-deploy-testnet.log) |
+| Hashes das transações de invocação | pendente: exige a chave da conta operadora, hoje fora do ambiente do produto |
 
 ## E2. Ancoragem em lote por árvore de Merkle
 
@@ -20,7 +23,8 @@ existe está marcado, com o motivo.
 | Lote de exemplo em JSON, com raiz e provas | [`../samples/lote-exemplo.json`](../samples/lote-exemplo.json) |
 | Prova de um evento, exportada | [`../samples/prova-exemplo.json`](../samples/prova-exemplo.json) |
 | Formato e vetores compartilhados | [`../packages/merkle/merkle.vectors.json`](../packages/merkle/merkle.vectors.json) |
-| Hashes de transação | pendente do deploy |
+| Raiz ancorada na rede, por `memo_hash` | [`2e531611…94e3`](https://stellar.expert/explorer/testnet/tx/2e531611c272cee18c816830efd8deb253673d076c43de5822285e44fbdf94e3), ledger 6143948 |
+| Hashes da perna do contrato | pendente: exige a chave da conta operadora |
 | Logs de retentativa | pendente da primeira falha real em homologação |
 
 O lote de exemplo usa dados fictícios, de propósito: ele demonstra o formato sem
@@ -32,8 +36,9 @@ expor ato de governança de condomínio real.
 |---|---|
 | Verificador, código | [`../packages/verifier`](../packages/verifier) |
 | Verificador, demonstração | `npm run verificar-exemplo` e `npm run verificar-legado` |
-| Chave pública da conta operadora no stellar.expert, com signatários e limiar | pendente da configuração da multisig |
-| Hashes de transação na testnet | pendente do deploy |
+| Conta operadora do contrato, no stellar.expert | [`GDM7W5QX…I7SW`](https://stellar.expert/explorer/testnet/account/GDM7W5QXBZM357577XWG6GCTHYNM5EZONEJ35RHCURF6LCWLOFBVI7SW) |
+| Signatários e limiares da conta | pendente: hoje um signatário de peso 1 e limiares 0/0/0, aguardando a multisig do ADR 0008 |
+| Hashes de transação na testnet | nas linhas de E1 e E2 acima |
 | Vídeo demo | pendente |
 
 ## Como reproduzir as provas sem acesso à Wave
@@ -50,6 +55,21 @@ node dist/cli.js <prova.json> <documento>   # com um documento real
 O verificador não usa credencial da Wave, não fala com os servidores da Wave e não
 compartilha código com o produto. O que mantém as implementações de acordo são os
 vetores em `packages/merkle/`.
+
+## Como conferir o contrato sem instalar nada do produto
+
+A conta dona do contrato está gravada nele, no construtor, e qualquer pessoa
+pode ler:
+
+```sh
+stellar contract invoke --network testnet \
+  --id CATVKN6DWET3Y6SISY6HJLO3FJ2C74A7SZXPNREIEGGEGV7IGDWTSFQY \
+  --source-account <qualquer conta de testnet> -- operator
+```
+
+A resposta é o endereço da conta operadora listada acima. É isso que impede
+qualquer outra conta de gravar âncora: uma tentativa de outra origem entra no
+ledger e falha, e a falha fica pública.
 
 ## Fora de escopo, por decisão do próprio SOW
 
