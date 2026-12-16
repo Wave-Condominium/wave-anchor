@@ -37,7 +37,7 @@ expor ato de governança de condomínio real.
 | Verificador, código | [`../packages/verifier`](../packages/verifier) |
 | Verificador, demonstração | `npm run verificar-exemplo` e `npm run verificar-legado` |
 | Conta operadora do contrato, no stellar.expert | [`GDM7W5QX…I7SW`](https://stellar.expert/explorer/testnet/account/GDM7W5QXBZM357577XWG6GCTHYNM5EZONEJ35RHCURF6LCWLOFBVI7SW) |
-| Signatários e limiares da conta | pendente: hoje um signatário de peso 1 e limiares 0/0/0, aguardando a multisig do ADR 0008 |
+| Signatários e limiares da conta | multisig aplicada em 2026-12-15: limiares 1/1/4, três signatários de peso 2 e a chave do servidor com peso 1. Visível na aba Signers da conta no link acima |
 | Hashes de transação na testnet | nas linhas de E1 e E2 acima |
 | Vídeo demo | pendente |
 
@@ -55,6 +55,29 @@ node dist/cli.js <prova.json> <documento>   # com um documento real
 O verificador não usa credencial da Wave, não fala com os servidores da Wave e não
 compartilha código com o produto. O que mantém as implementações de acordo são os
 vetores em `packages/merkle/`.
+
+## O que a multisig garante, e como conferir
+
+A conta tem quatro signatários. A chave que o servidor usa tem peso 1, e os
+limiares baixo e médio são 1: ela ancora lote e paga taxa sozinha, sem
+aprovação humana, que é o que o produto exige para a ancoragem ser automática.
+
+O limiar alto é 4, e cada uma das três pessoas tem peso 2. Mudar a conta, trocar
+signatário ou mexer em limiar exige 4, ou seja, duas das três pessoas. A chave
+do servidor sozinha não chega (1), nem com uma pessoa (3). Em outras palavras:
+quem comprometer o servidor consegue ancorar dado falso, mas não consegue tomar
+a conta nem silenciar os donos dela.
+
+Perder uma das três chaves pessoais não trava nada, porque as outras duas ainda
+somam 4.
+
+Para conferir, abra a conta no link acima e veja a aba de signatários, ou
+consulte direto o Horizon:
+
+```sh
+curl -s https://horizon-testnet.stellar.org/accounts/GDM7W5QXBZM357577XWG6GCTHYNM5EZONEJ35RHCURF6LCWLOFBVI7SW \
+  | jq '{thresholds, signers}'
+```
 
 ## Como conferir o contrato sem instalar nada do produto
 
