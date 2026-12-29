@@ -133,6 +133,9 @@ cd packages/verifier && npm install && npm run build
 npm run verificar-exemplo
 ```
 
+Com `--corrente`, confere também se os lotes do condomínio formam uma corrente inteira no
+contrato, e aponta lote faltando.
+
 Sai com 0 quando confere, 1 quando não confere e 3 quando a rede não respondeu.
 
 ## Desenvolvimento

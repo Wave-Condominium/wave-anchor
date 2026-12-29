@@ -41,3 +41,21 @@ test("conteúdo adulterado é recusado mesmo com a rede fora do ar", () => {
   assert.equal(r.codigo, 1);
   assert.match(r.saida, /NÃO CONFERE/);
 });
+
+test("--corrente não combina com --offline nem com âncora legada", () => {
+  assert.equal(rodar(() => {}, ["--corrente", "--offline"]).codigo, 2);
+  const legada = rodar((p) => {
+    delete p.lote;
+    p.formato = "wave-anchor/legado/v1";
+  }, ["--corrente"]);
+  assert.equal(legada.codigo, 2);
+  assert.match(legada.saida, /legada/);
+});
+
+test("--corrente na rede pública exige --rpc", () => {
+  const r = rodar((p) => {
+    p.ancoragem.rede = "public";
+  }, ["--corrente"]);
+  assert.equal(r.codigo, 2);
+  assert.match(r.saida, /--rpc/);
+});
