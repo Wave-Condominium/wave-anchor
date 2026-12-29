@@ -59,6 +59,8 @@ O que isso não prova:
 - que o último lote do contrato é o último que existiu, porque nada na rede aponta para
   um lote que ainda não foi ancorado;
 - que nenhum ato ficou de fora de um lote;
+- que não há lotes depois de um buraco de mais de 200 números seguidos, porque a leitura
+  para ali;
 - que o contrato e a conta declarados na prova são os da Wave: compare os dois com
   `deployments/testnet.json`, neste repositório.
 
