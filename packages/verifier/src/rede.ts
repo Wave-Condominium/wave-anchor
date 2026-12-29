@@ -25,9 +25,17 @@ export interface TransacaoStellar {
   created_at: string;
 }
 
-export type ConsultaRede =
-  | { ok: true; transacao: TransacaoStellar }
-  | { ok: false; motivo: string };
+/**
+ * `indisponivel` separa "não deu para perguntar" de "a resposta contradiz a
+ * prova". Sem ele, uma queda de rede vira acusação de adulteração.
+ */
+export interface FalhaNaRede {
+  ok: false;
+  motivo: string;
+  indisponivel?: boolean;
+}
+
+export type ConsultaRede = { ok: true; transacao: TransacaoStellar } | FalhaNaRede;
 
 type Buscador = typeof fetch;
 
@@ -40,7 +48,11 @@ export async function buscarTransacao(
   try {
     resposta = await buscar(`${horizonUrl.replace(/\/$/, "")}/transactions/${txHash}`);
   } catch (erro) {
-    return { ok: false, motivo: `não foi possível falar com a rede: ${(erro as Error).message}` };
+    return {
+      ok: false,
+      indisponivel: true,
+      motivo: `não foi possível falar com a rede: ${(erro as Error).message}`,
+    };
   }
 
   if (resposta.status === 404) {
@@ -51,10 +63,20 @@ export async function buscarTransacao(
     };
   }
   if (!resposta.ok) {
-    return { ok: false, motivo: `a rede respondeu ${resposta.status}` };
+    // 5xx e 429 são problema do servidor, não da prova. Um 400 é a rede
+    // recusando o identificador que a prova declara.
+    return {
+      ok: false,
+      indisponivel: resposta.status >= 500 || resposta.status === 429,
+      motivo: `a rede respondeu ${resposta.status}`,
+    };
   }
 
-  return { ok: true, transacao: (await resposta.json()) as TransacaoStellar };
+  try {
+    return { ok: true, transacao: (await resposta.json()) as TransacaoStellar };
+  } catch {
+    return { ok: false, indisponivel: true, motivo: "a rede deu uma resposta que não dá para ler" };
+  }
 }
 
 /** Memo de tipo hash vem em base64; a raiz é comparada em hexadecimal. */
@@ -63,9 +85,7 @@ export function memoComoHex(transacao: TransacaoStellar): string | null {
   return Buffer.from(transacao.memo, "base64").toString("hex");
 }
 
-export type ConferenciaNaRede =
-  | { ok: true; ledger: number; em: string }
-  | { ok: false; motivo: string };
+export type ConferenciaNaRede = { ok: true; ledger: number; em: string } | FalhaNaRede;
 
 /** Confere que a transação existe, teve sucesso e carrega a raiz no memo. */
 export async function conferirRaizNaRede(
@@ -76,7 +96,7 @@ export async function conferirRaizNaRede(
   contaEsperada?: string | null,
 ): Promise<ConferenciaNaRede> {
   const consulta = await buscarTransacao(txHash, horizonUrl, buscar);
-  if (!consulta.ok) return { ok: false, motivo: consulta.motivo };
+  if (!consulta.ok) return consulta;
 
   const tx = consulta.transacao;
   if (!tx.successful) {
@@ -117,7 +137,7 @@ export async function conferirTransacaoDoContrato(
   buscar: Buscador = fetch,
 ): Promise<ConferenciaNaRede> {
   const consulta = await buscarTransacao(txHash, horizonUrl, buscar);
-  if (!consulta.ok) return { ok: false, motivo: consulta.motivo };
+  if (!consulta.ok) return consulta;
   if (!consulta.transacao.successful) {
     return { ok: false, motivo: "a invocação do contrato existe mas falhou na rede." };
   }

@@ -95,6 +95,35 @@ test("rede fora do ar não vira veredito de adulteração", async () => {
   });
   assert.equal(r.ok, false);
   assert.match((r as { motivo: string }).motivo, /falar com a rede/);
+  assert.equal((r as { indisponivel?: boolean }).indisponivel, true);
+});
+
+test("só problema do servidor conta como rede indisponível", async () => {
+  for (const [status, esperado] of [[500, true], [503, true], [429, true], [400, false], [404, false]] as const) {
+    const r = await conferirRaizNaRede("tx_1", RAIZ, HORIZON_TESTNET, horizonteFalso({ status }));
+    assert.equal(r.ok, false);
+    assert.equal(Boolean((r as { indisponivel?: boolean }).indisponivel), esperado, `status ${status}`);
+  }
+});
+
+test("resposta ilegível é rede indisponível, não erro solto", async () => {
+  const r = await conferirRaizNaRede(
+    "tx_1",
+    RAIZ,
+    HORIZON_TESTNET,
+    async () => new Response("<html>manutenção</html>", { status: 200 }),
+  );
+  assert.equal((r as { indisponivel?: boolean }).indisponivel, true);
+});
+
+test("raiz diferente continua sendo recusa, não indisponibilidade", async () => {
+  const r = await conferirRaizNaRede(
+    "tx_1",
+    "cd".repeat(32),
+    HORIZON_TESTNET,
+    horizonteFalso({ status: 200, corpo: tx() }),
+  );
+  assert.equal(Boolean((r as { indisponivel?: boolean }).indisponivel), false);
 });
 
 test("a invocação do contrato só precisa ter entrado no ledger", async () => {
