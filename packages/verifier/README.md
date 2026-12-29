@@ -17,7 +17,7 @@ os vetores em `packages/merkle/merkle.vectors.json`.
 
 ```
 npm install && npm run build
-node dist/cli.js <prova.json> [documento] [--offline] [--horizon <url>]
+node dist/cli.js <prova.json> [documento] [--corrente] [--offline] [--horizon <url>] [--rpc <url>]
 ```
 
 Sai com 0 quando confere, 1 quando não confere, 2 quando o uso está errado e 3 quando a
@@ -44,6 +44,28 @@ Wave.
 A quinta é evidência adicional e nunca derruba o veredito: a raiz já está provada
 pelo `memo_hash`, e o contrato repete essa informação de forma consultável.
 
+### A corrente de lotes
+
+Cada prova, sozinha, não mostra se a Wave deixou um lote inteiro de fora. Com
+`--corrente`, o verificador lê todos os lotes do condomínio no contrato e confere que:
+
+1. o contrato pertence à conta operadora declarada na prova;
+2. o lote da prova é o mesmo que está no contrato;
+3. os números vão do 1 ao último, e um lote faltando é apontado pelo número;
+4. cada lote traz a raiz do anterior, e o primeiro não traz nenhuma.
+
+O que isso não prova:
+
+- que o último lote do contrato é o último que existiu, porque nada na rede aponta para
+  um lote que ainda não foi ancorado;
+- que nenhum ato ficou de fora de um lote;
+- que o contrato e a conta declarados na prova são os da Wave: compare os dois com
+  `deployments/testnet.json`, neste repositório.
+
+A rede arquiva dados de contrato que ficam meses sem renovação. Um lote arquivado aparece
+como fora do estado ativo do contrato, e a mensagem diz isso. A âncora dele continua
+verificável pelo `memo_hash`.
+
 ### Dois formatos
 
 - `wave-anchor/prova/v1`: lote com árvore de Merkle.
@@ -58,6 +80,10 @@ produto registrou antes.
 
 - `--offline`: pula a conferência na rede. Útil para auditar a prova sem acesso à
   internet, deixando claro na saída o que não foi checado.
+- `--corrente`: confere também a corrente de lotes. Precisa de rede e não se aplica a
+  âncora legada.
+- `--rpc <url>`: aponta para outro RPC da Stellar, usado só por `--corrente`. Obrigatório
+  na rede pública, para a qual não há endereço padrão.
 - `--horizon <url>`: aponta para outro Horizon. Por padrão, o da rede declarada na
   prova.
 

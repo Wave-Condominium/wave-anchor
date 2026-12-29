@@ -14,44 +14,60 @@ import {
   conferirRaizNaRede,
   conferirTransacaoDoContrato,
 } from "./rede.js";
+import { RPC_TESTNET, conferirCorrente } from "./corrente.js";
 
 /**
  * Uso:
- *   wave-verify <prova.json> [documento] [--offline] [--horizon <url>]
+ *   wave-verify <prova.json> [documento] [--corrente] [--offline] [--horizon <url>] [--rpc <url>]
  *
  * Sai com 0 quando confere, 1 quando não confere, 2 quando o uso está errado e
- * 3 quando a rede não respondeu, para dar para usar em script. A saída diz o que foi conferido, e não só o veredito: quem audita
- * precisa saber o que a ferramenta checou e o que ela não checou.
+ * 3 quando a rede não respondeu, para dar para usar em script. A saída diz o
+ * que foi conferido, e não só o veredito: quem audita precisa saber o que a
+ * ferramenta checou e o que ela não checou.
  */
 
 interface Opcoes {
   caminhoProva: string;
   caminhoDocumento?: string;
   offline: boolean;
+  corrente: boolean;
   horizon?: string;
+  rpc?: string;
 }
 
 function uso(): never {
-  console.error("uso: wave-verify <prova.json> [documento] [--offline] [--horizon <url>]");
+  console.error(
+    "uso: wave-verify <prova.json> [documento] [--corrente] [--offline] [--horizon <url>] [--rpc <url>]",
+  );
   process.exit(2);
 }
 
 export function lerOpcoes(argv: string[]): Opcoes {
   const posicionais: string[] = [];
   let offline = false;
+  let corrente = false;
   let horizon: string | undefined;
+  let rpc: string | undefined;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--offline") offline = true;
+    else if (arg === "--corrente") corrente = true;
     else if (arg === "--horizon") {
       horizon = argv[i + 1];
+      i += 1;
+    } else if (arg === "--rpc") {
+      rpc = argv[i + 1];
       i += 1;
     } else posicionais.push(arg);
   }
 
   if (posicionais.length === 0) uso();
-  return { caminhoProva: posicionais[0], caminhoDocumento: posicionais[1], offline, horizon };
+  if (corrente && offline) {
+    console.error("--corrente lê os lotes na rede e não combina com --offline");
+    process.exit(2);
+  }
+  return { caminhoProva: posicionais[0], caminhoDocumento: posicionais[1], offline, corrente, horizon, rpc };
 }
 
 /** Horizon da rede declarada na prova, salvo quando o usuário manda outro. */
@@ -73,6 +89,15 @@ async function principal(argv: string[]): Promise<void> {
 
   const documento = opcoes.caminhoDocumento ? readFileSync(opcoes.caminhoDocumento) : undefined;
   const legada = ehLegada(prova);
+  const rpc = opcoes.rpc ?? (prova.ancoragem.rede === "public" ? undefined : RPC_TESTNET);
+  if (opcoes.corrente && legada) {
+    console.error("--corrente não se aplica a âncora legada: ela não pertence a um lote");
+    process.exit(2);
+  }
+  if (opcoes.corrente && !rpc) {
+    console.error("na rede pública, --corrente precisa de --rpc <url>");
+    process.exit(2);
+  }
 
   console.log(
     legada
@@ -145,7 +170,41 @@ async function principal(argv: string[]): Promise<void> {
     }
   }
 
+  if (opcoes.corrente) await principalDaCorrente(prova as ProvaExportada, rpc!, conta);
+
   console.log("\nCONFERE: o conteúdo é o que foi registrado e a âncora está na rede.");
+}
+
+/** Só volta quando a corrente está inteira. */
+async function principalDaCorrente(prova: ProvaExportada, rpc: string, conta: string | null): Promise<void> {
+  const contratoId = prova.ancoragem.contratoId;
+  if (!contratoId) {
+    console.error("\nNÃO CONFERE: a prova não declara o contrato, então não há corrente de lotes para seguir.");
+    process.exit(1);
+  }
+
+  const corrente = await conferirCorrente(
+    { condoId: prova.evento.condoId, contratoId, contaOperadora: conta, lote: prova.lote },
+    rpc,
+  );
+  if (!corrente.ok && corrente.indisponivel) {
+    console.error(`\nNÃO DÁ PARA CONFERIR A CORRENTE AGORA: ${corrente.motivo}`);
+    console.error("O ato em si confere. Falta checar a corrente: tente de novo ou use --rpc com outro endereço.");
+    process.exit(3);
+  }
+  if (!corrente.ok) {
+    console.error(`\nNÃO CONFERE: a corrente de lotes não fecha: ${corrente.motivo}`);
+    console.error("O ato desta prova, sozinho, confere.");
+    process.exit(1);
+  }
+
+  const { lotes } = corrente;
+  for (const l of lotes) console.log(`  lote ${l.numero}: ${l.quantidadeEventos} ato(s), raiz ${l.raizHex}`);
+  console.log(
+    lotes.length === 1
+      ? "  ok: só há o lote 1 no contrato, sem raiz anterior"
+      : `  ok: a corrente dos lotes 1 a ${lotes.length} está inteira, cada um com a raiz do anterior`,
+  );
 }
 
 principal(process.argv.slice(2));
