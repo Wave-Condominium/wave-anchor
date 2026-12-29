@@ -133,7 +133,7 @@ cd packages/verifier && npm install && npm run build
 npm run verificar-exemplo
 ```
 
-Sai com 0 quando confere e 1 quando não confere.
+Sai com 0 quando confere, 1 quando não confere e 3 quando a rede não respondeu.
 
 ## Desenvolvimento
 

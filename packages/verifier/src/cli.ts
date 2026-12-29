@@ -19,8 +19,8 @@ import {
  * Uso:
  *   wave-verify <prova.json> [documento] [--offline] [--horizon <url>]
  *
- * Sai com 0 quando confere e 1 quando não confere, para dar para usar em
- * script. A saída diz o que foi conferido, e não só o veredito: quem audita
+ * Sai com 0 quando confere, 1 quando não confere, 2 quando o uso está errado e
+ * 3 quando a rede não respondeu, para dar para usar em script. A saída diz o que foi conferido, e não só o veredito: quem audita
  * precisa saber o que a ferramenta checou e o que ela não checou.
  */
 
@@ -119,6 +119,13 @@ async function principal(argv: string[]): Promise<void> {
   }
   const naRede = await conferirRaizNaRede(txHash, esperado, horizon, fetch, conta);
 
+  if (!naRede.ok && naRede.indisponivel) {
+    console.error(`\nNÃO DÁ PARA CONFERIR AGORA: ${naRede.motivo}`);
+    console.error(
+      "O conteúdo bate com a prova. Falta checar a âncora: tente de novo ou use --horizon com outro endereço.",
+    );
+    process.exit(3);
+  }
   if (!naRede.ok) {
     console.error(`\nNÃO CONFERE: ${naRede.motivo}`);
     process.exit(1);

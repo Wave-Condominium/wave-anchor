@@ -20,7 +20,8 @@ npm install && npm run build
 node dist/cli.js <prova.json> [documento] [--offline] [--horizon <url>]
 ```
 
-Sai com 0 quando confere e 1 quando não confere.
+Sai com 0 quando confere, 1 quando não confere, 2 quando o uso está errado e 3 quando a
+rede não respondeu. Rede fora do ar não é adulteração, e por isso tem saída própria.
 
 Para experimentar com o lote de exemplo deste repositório:
 
